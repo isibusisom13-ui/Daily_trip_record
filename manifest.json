@@ -1,9 +1,11 @@
 {
   "name": "Daily Trip Record",
   "short_name": "Trip Record",
+  "description": "Offline-capable daily trip, Cash, PayShap & Expenses tracker for drivers.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#059669",
   "icons": [

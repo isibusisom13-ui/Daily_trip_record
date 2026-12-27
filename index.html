@@ -1,870 +1,590 @@
-```html
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Daily Trip Record</title>
-    <meta name="theme-color" content="#059669">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="TripRecord">
-    
-    <!-- Dynamic Manifest & Icons injected via JS below -->
-    <link id="dynamic-favicon" rel="icon" type="image/png" href="">
-    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
-    <link id="dynamic-manifest" rel="manifest" href="">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Trip Record</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --cash: #059669;
+      --payshap: #2563eb;
+      --expense: #dc2626;
+      --total: #0f172a;
+      --radius: 14px;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --total: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      min-height: 100vh;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    header .brand { display: flex; align-items: center; gap: 10px; }
+    header img { width: 32px; height: 32px; border-radius: 8px; }
+    header h1 { font-size: 1.05rem; font-weight: 700; }
+    header .actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .date-bar button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .date-bar input[type="date"] {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .balance-card {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(5,150,105,0.25);
+    }
+    .balance-card .label { font-size: 0.82rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.06em; }
+    .balance-card .value { font-size: 2.1rem; font-weight: 800; margin-top: 4px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .stat-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-card .val { font-size: 1.2rem; font-weight: 700; margin-top: 3px; }
+    .val.cash { color: var(--cash); }
+    .val.payshap { color: var(--payshap); }
+    .val.expense { color: var(--expense); }
+    .val.gtotal { color: var(--total); }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        /* Custom scrollbar & touch improvements */
-        body {
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-        }
-        /* Hide number input arrows */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        /* Smooth modal animation */
-        @keyframes modalPop {
-            0% { opacity: 0; transform: scale(0.95) translateY(8px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-modal {
-            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-    </style>
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 0.95rem; margin-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .entry-list { display: flex; flex-direction: column; gap: 8px; }
+    .entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .entry-left { display: flex; flex-direction: column; gap: 2px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .badge.cash { background: rgba(5,150,105,0.15); color: var(--cash); }
+    .badge.payshap { background: rgba(37,99,235,0.15); color: var(--payshap); }
+    .badge.expense { background: rgba(220,38,38,0.15); color: var(--expense); }
+    .entry-note { font-size: 0.85rem; color: var(--text); }
+    .entry-time { font-size: 0.72rem; color: var(--muted); }
+    .entry-right { display: flex; align-items: center; gap: 8px; }
+    .entry-amt { font-weight: 800; font-size: 0.98rem; }
+    .entry-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tools-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 18px 0; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      z-index: 50;
+    }
+    .toast button {
+      background: #10b981;
+      border: none;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-20">
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon-192.png" alt="Logo" />
+      <h1>Daily Trip Record</h1>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="darkToggle" title="Dark Mode">Theme</button>
+    </div>
+  </header>
 
-    <!-- Top App Header -->
-    <header class="sticky top-0 z-30 bg-emerald-700 dark:bg-slate-900 text-white shadow-md border-b border-emerald-800 dark:border-slate-800">
-        <div class="max-w-3xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <img id="header-app-icon" src="" alt="App Icon" class="w-8 h-8 rounded-lg shadow-sm border border-white/20 bg-slate-900">
-                <div>
-                    <h1 class="font-bold text-base leading-tight tracking-tight">Daily Trip Record</h1>
-                    <p class="text-[11px] text-emerald-100 dark:text-slate-400 leading-tight">Cash, PayShap & Expenses</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-                <!-- Install Help Button -->
-                <button onclick="openModal('install-modal')" title="Install App / Shortcut" class="p-2 rounded-xl bg-emerald-600/70 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-slate-700 transition active:scale-95 flex items-center gap-1 text-xs font-semibold">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v6m0 0l-2-2m2 2l2-2"></path></svg>
-                    <span class="hidden sm:inline">Install</span>
-                </button>
-                <!-- History Button -->
-                <button onclick="openHistoryModal()" title="Past Days History" class="p-2 rounded-xl bg-emerald-600/70 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-slate-700 transition active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                </button>
-                <!-- Settings / Backup Button -->
-                <button onclick="openModal('settings-modal')" title="Backup & Settings" class="p-2 rounded-xl bg-emerald-600/70 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-slate-700 transition active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                </button>
-                <!-- Dark Mode Toggle -->
-                <button onclick="toggleDarkMode()" title="Toggle Dark Mode" class="p-2 rounded-xl bg-emerald-600/70 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-slate-700 transition active:scale-95">
-                    <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
-
-        <!-- 1. Day Selector Bar -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-            <button onclick="changeDay(-1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95" aria-label="Previous day">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-
-            <div class="flex-1 flex flex-col items-center">
-                <input type="date" id="active-date-input" onchange="onDateInputChange(this.value)" class="bg-transparent font-bold text-sm sm:text-base text-slate-800 dark:text-white text-center focus:outline-none cursor-pointer">
-                <div class="flex items-center gap-2 mt-0.5">
-                    <span id="date-label-badge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Today</span>
-                    <button id="btn-jump-today" onclick="jumpToToday()" class="hidden text-[11px] font-bold text-emerald-600 dark:text-emerald-400 underline">Back to Today</button>
-                </div>
-            </div>
-
-            <button onclick="changeDay(1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95" aria-label="Next day">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-            </button>
-        </section>
-
-        <!-- 2. Summary Dashboard Cards -->
-        <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <!-- Balance / Net (Full width on mobile for instant clarity) -->
-            <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-700 dark:to-teal-900 rounded-2xl p-3.5 text-white shadow-md flex sm:flex-col items-center sm:items-start justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Balance / Net</span>
-                <span id="stat-balance" class="text-2xl sm:text-xl font-extrabold tracking-tight">R 0.00</span>
-            </div>
-
-            <!-- Cash -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">Cash</span>
-                <span id="stat-cash" class="text-lg font-bold text-slate-800 dark:text-white">R 0.00</span>
-            </div>
-
-            <!-- PayShap -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 block">PayShap</span>
-                <span id="stat-payshap" class="text-lg font-bold text-slate-800 dark:text-white">R 0.00</span>
-            </div>
-
-            <!-- GTotal -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">GTotal</span>
-                <span id="stat-gtotal" class="text-lg font-bold text-slate-800 dark:text-white">R 0.00</span>
-            </div>
-
-            <!-- Expenses -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 block">Expenses</span>
-                <span id="stat-expenses" class="text-lg font-bold text-rose-600 dark:text-rose-400">R 0.00</span>
-            </div>
-        </section>
-
-        <!-- 3. Fast Entry Form -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Quick Add Entry</h2>
-            <form id="entry-form" onsubmit="handleAddEntry(event)" class="space-y-3">
-                <!-- Segmented Type Selector -->
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="selectEntryType('cash')" id="type-btn-cash" class="py-3 px-2 rounded-xl font-bold text-sm border-2 transition active:scale-95 flex items-center justify-center gap-1.5 bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-500 dark:text-emerald-300">
-                        <span>💵</span> Cash
-                    </button>
-                    <button type="button" onclick="selectEntryType('payshap')" id="type-btn-payshap" class="py-3 px-2 rounded-xl font-bold text-sm border-2 transition active:scale-95 flex items-center justify-center gap-1.5 bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
-                        <span>📱</span> PayShap
-                    </button>
-                    <button type="button" onclick="selectEntryType('expense')" id="type-btn-expense" class="py-3 px-2 rounded-xl font-bold text-sm border-2 transition active:scale-95 flex items-center justify-center gap-1.5 bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
-                        <span>⛽</span> Expense
-                    </button>
-                </div>
-
-                <!-- Amount & Note Inputs -->
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <div class="relative sm:w-40">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 dark:text-slate-500 text-lg">R</span>
-                        <input type="number" id="entry-amount" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required
-                            class="w-full pl-8 pr-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                    </div>
-                    <input type="text" id="entry-note" placeholder="Note (e.g. UberX, inDrive, Fuel, Data)"
-                        class="flex-1 px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                    <button type="submit" class="sm:w-32 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                        Add Entry
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- 4. Editable Spreadsheet-Style Record Table -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Received Cash & Expenditure</h2>
-                <span id="entry-count-badge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 entries</span>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                    <thead>
-                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
-                            <th class="py-2.5 px-2.5 font-bold">Time / Note</th>
-                            <th class="py-2.5 px-2 font-bold text-right text-emerald-700 dark:text-emerald-400">Cash</th>
-                            <th class="py-2.5 px-2 font-bold text-right text-blue-700 dark:text-blue-400">PayShap</th>
-                            <th class="py-2.5 px-2 font-bold text-right text-rose-600 dark:text-rose-400">Expenses</th>
-                            <th class="py-2.5 px-2 font-bold text-center w-16">Edit</th>
-                        </tr>
-                    </thead>
-                    <tbody id="records-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                        <!-- Rows rendered dynamically -->
-                    </tbody>
-                    <tfoot id="records-tfoot" class="border-t-2 border-slate-300 dark:border-slate-700 font-bold">
-                        <!-- Totals row -->
-                        <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-white">
-                            <td class="py-2.5 px-2.5">Totals</td>
-                            <td id="foot-cash" class="py-2.5 px-2 text-right text-emerald-700 dark:text-emerald-400">0</td>
-                            <td id="foot-payshap" class="py-2.5 px-2 text-right text-blue-700 dark:text-blue-400">0</td>
-                            <td id="foot-expenses" class="py-2.5 px-2 text-right text-rose-600 dark:text-rose-400">0</td>
-                            <td id="foot-gtotal" class="py-2.5 px-2 text-center text-[11px] bg-slate-200/70 dark:bg-slate-700/70" title="Grand Total Received (Cash + PayShap)">GTotal: 0</td>
-                        </tr>
-                        <!-- Balance row -->
-                        <tr class="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200">
-                            <td colspan="3" class="py-2.5 px-2.5 text-right uppercase tracking-wider text-xs">Balance (GTotal - Expenses)</td>
-                            <td id="foot-balance" colspan="2" class="py-2.5 px-3 text-right text-base font-extrabold">R 0.00</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Toast Notification Banner (with optional Undo) -->
-    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white shadow-xl border border-slate-700 text-sm font-medium max-w-[92vw]">
-        <span id="toast-message">Saved</span>
-        <button id="toast-undo-btn" onclick="undoDelete()" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase">Undo</button>
+  <div class="container">
+    <div class="date-bar">
+      <button id="prevDay">&lt;</button>
+      <input type="date" id="datePicker" />
+      <button id="nextDay">&gt;</button>
     </div>
 
-    <!-- Edit Entry Modal -->
-    <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="animate-modal bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-base">Edit Entry</h3>
-                <button onclick="closeModal('edit-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <form id="edit-form" onsubmit="handleSaveEdit(event)" class="p-4 space-y-3.5">
-                <input type="hidden" id="edit-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Type</label>
-                    <select id="edit-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold text-sm">
-                        <option value="cash">💵 Cash</option>
-                        <option value="payshap">📱 PayShap</option>
-                        <option value="expense">⛽ Expense</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Amount (R)</label>
-                        <input type="number" id="edit-amount" step="0.01" min="0.01" inputmode="decimal" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Time</label>
-                        <input type="time" id="edit-time" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold text-sm">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Note / Description</label>
-                    <input type="text" id="edit-note" placeholder="Optional description" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
-                </div>
-                <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="deleteFromEditModal()" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-400 font-bold text-sm transition">Delete</button>
-                    <button type="button" onclick="closeModal('edit-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold text-sm">Cancel</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">Save</button>
-                </div>
-            </form>
-        </div>
+    <div class="balance-card">
+      <div class="label">Balance (Net)</div>
+      <div class="value" id="balanceVal">R 0.00</div>
     </div>
 
-    <!-- Past Days History Modal -->
-    <div id="history-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="animate-modal bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[85vh] flex flex-col">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-base">Past Days Summary</h3>
-                <button onclick="closeModal('history-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div id="history-list" class="p-3 overflow-y-auto space-y-2 flex-1">
-                <!-- Populated dynamically -->
-            </div>
-        </div>
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="label">Cash</div>
+        <div class="val cash" id="cashVal">R 0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">PayShap</div>
+        <div class="val payshap" id="payshapVal">R 0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">GTotal (Income)</div>
+        <div class="val gtotal" id="gtotalVal">R 0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Expenses</div>
+        <div class="val expense" id="expenseVal">R 0.00</div>
+      </div>
     </div>
 
-    <!-- Settings & Backup Modal -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="animate-modal bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-base">Data Backup & Settings</h3>
-                <button onclick="closeModal('settings-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div class="p-4 space-y-3">
-                <button onclick="exportToCSV()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Export to CSV (Spreadsheet)
-                </button>
-
-                <button onclick="exportJSON()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Download JSON Backup
-                </button>
-
-                <label class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                    Restore JSON Backup
-                    <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
-                </label>
-
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
-                    <button onclick="confirmClearToday()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-sm transition">
-                        Clear Selected Day's Entries
-                    </button>
-                </div>
-                <p class="text-[11px] text-center text-slate-400 pt-1">All data is automatically saved locally on your phone.</p>
-            </div>
+    <div class="card">
+      <h2 id="formTitle">Add Entry</h2>
+      <form id="entryForm">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="entryType">Type</label>
+            <select id="entryType" required>
+              <option value="cash">Cash</option>
+              <option value="payshap">PayShap</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="entryAmount">Amount (R)</label>
+            <input type="number" id="entryAmount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="entryTime">Time</label>
+            <input type="time" id="entryTime" />
+          </div>
+          <div class="form-group">
+            <label for="entryNote">Note (Optional)</label>
+            <input type="text" id="entryNote" placeholder="e.g. Uber trip, fuel" />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn-primary" id="saveBtn">Add Record</button>
+            <button type="button" class="btn-secondary" id="cancelEdit" style="display:none; width:100%; margin-top:6px;">Cancel Edit</button>
+          </div>
         </div>
+      </form>
     </div>
 
-    <!-- Install App / Shortcut Instructions Modal -->
-    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="animate-modal bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-base">Install as Phone App</h3>
-                <button onclick="closeModal('install-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div class="p-4 space-y-4">
-                <div class="flex items-center gap-3 bg-emerald-50 dark:bg-emerald-950/40 p-3 rounded-xl border border-emerald-200 dark:border-emerald-900">
-                    <img id="modal-app-icon" src="" alt="Shortcut Icon" class="w-14 h-14 rounded-2xl shadow-md">
-                    <div>
-                        <p class="font-bold text-sm text-emerald-900 dark:text-emerald-200">Daily Trip Record</p>
-                        <p class="text-xs text-emerald-700 dark:text-emerald-400">Your home screen shortcut icon will look like this.</p>
-                    </div>
-                </div>
-
-                <div class="space-y-2.5 text-sm">
-                    <p class="font-bold text-slate-800 dark:text-white">How to install on Android (Chrome):</p>
-                    <ol class="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300">
-                        <li>Open this file using a web link (e.g. GitHub Pages or Netlify).</li>
-                        <li>Tap the <strong>3 dots (⋮)</strong> menu in the top-right corner of Chrome.</li>
-                        <li>Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</li>
-                        <li>Tap <strong>Add / Install</strong> to put the shortcut on your phone.</li>
-                    </ol>
-                </div>
-
-                <button onclick="closeModal('install-modal')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Got It</button>
-            </div>
-        </div>
+    <div class="card">
+      <h2>Entries for Selected Day</h2>
+      <div class="entry-list" id="entryList"></div>
     </div>
 
-    <script>
-        // ============================================================
-        // 1. STATE & STORAGE MANAGEMENT
-        // ============================================================
-        const STORAGE_KEY = 'daily_trip_record_data_v1';
-        const THEME_KEY = 'daily_trip_record_theme';
+    <div class="card">
+      <h2>Backup & Export</h2>
+      <div class="tools-row">
+        <button class="btn-secondary" id="exportCsv">Export CSV</button>
+        <button class="btn-secondary" id="exportJson">Backup JSON</button>
+        <button class="btn-secondary" id="importJsonBtn">Restore JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+      </div>
+    </div>
+  </div>
 
-        let appData = {}; // Structure: { "YYYY-MM-DD": [ { id, type, amount, note, time } ] }
-        let activeDate = getTodayString();
-        let selectedType = 'cash';
-        let lastDeleted = null; // For undo functionality
-        let toastTimer = null;
+  <div class="toast" id="toast">
+    <span id="toastMsg">Entry deleted</span>
+    <button id="undoBtn">Undo</button>
+  </div>
 
-        function getTodayString() {
-            const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+  <script>
+    const STORAGE_KEY = 'daily_trip_record_data_v1';
+    const THEME_KEY = 'daily_trip_record_theme';
+    let lastDeleted = null;
+    let toastTimer = null;
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 5);
+    }
+
+    function fmt(n) {
+      return 'R ' + Number(n || 0).toFixed(2);
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      // First-run sample data matching user's spreadsheet
+      const t = todayISO();
+      const seed = {};
+      seed[t] = [
+        { id: 1, type: 'cash', amount: 80, time: '08:15', note: 'Trip 1' },
+        { id: 2, type: 'cash', amount: 92, time: '09:40', note: 'Trip 2' },
+        { id: 3, type: 'cash', amount: 94, time: '11:05', note: 'Trip 3' },
+        { id: 4, type: 'expense', amount: 50, time: '12:00', note: 'Expense' }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    let data = loadData();
+    const datePicker = document.getElementById('datePicker');
+    datePicker.value = todayISO();
+    document.getElementById('entryTime').value = nowTime();
+
+    if (localStorage.getItem(THEME_KEY) === 'dark') {
+      document.body.classList.add('dark');
+    }
+
+    document.getElementById('darkToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, document.body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function render() {
+      const day = datePicker.value;
+      const list = data[day] || [];
+      let cash = 0, payshap = 0, expense = 0;
+
+      list.forEach(item => {
+        if (item.type === 'cash') cash += Number(item.amount);
+        else if (item.type === 'payshap') payshap += Number(item.amount);
+        else if (item.type === 'expense') expense += Number(item.amount);
+      });
+
+      const gtotal = cash + payshap;
+      const balance = gtotal - expense;
+
+      document.getElementById('cashVal').textContent = fmt(cash);
+      document.getElementById('payshapVal').textContent = fmt(payshap);
+      document.getElementById('gtotalVal').textContent = fmt(gtotal);
+      document.getElementById('expenseVal').textContent = fmt(expense);
+      document.getElementById('balanceVal').textContent = fmt(balance);
+
+      const container = document.getElementById('entryList');
+      container.innerHTML = '';
+
+      if (!list.length) {
+        container.innerHTML = '<div class="empty">No entries recorded for this day.</div>';
+        return;
+      }
+
+      list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        const label = item.type === 'cash' ? 'Cash' : item.type === 'payshap' ? 'PayShap' : 'Expense';
+        div.innerHTML = `
+          <div class="entry-left">
+            <span class="badge ${item.type}">${label}</span>
+            <span class="entry-note">${item.note || label}</span>
+            <span class="entry-time">${item.time || ''}</span>
+          </div>
+          <div class="entry-right">
+            <span class="entry-amt">${fmt(item.amount)}</span>
+            <button class="entry-btn" data-edit="${item.id}">Edit</button>
+            <button class="entry-btn" data-del="${item.id}">Del</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => startEdit(Number(btn.dataset.edit)));
+      });
+      container.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => deleteEntry(Number(btn.dataset.del)));
+      });
+    }
+
+    function startEdit(id) {
+      const day = datePicker.value;
+      const item = (data[day] || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('entryType').value = item.type;
+      document.getElementById('entryAmount').value = item.amount;
+      document.getElementById('entryTime').value = item.time || '';
+      document.getElementById('entryNote').value = item.note || '';
+      document.getElementById('formTitle').textContent = 'Edit Entry';
+      document.getElementById('saveBtn').textContent = 'Update Record';
+      document.getElementById('cancelEdit').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('entryForm').reset();
+      document.getElementById('entryTime').value = nowTime();
+      document.getElementById('formTitle').textContent = 'Add Entry';
+      document.getElementById('saveBtn').textContent = 'Add Record';
+      document.getElementById('cancelEdit').style.display = 'none';
+    }
+
+    document.getElementById('cancelEdit').addEventListener('click', resetForm);
+
+    document.getElementById('entryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const day = datePicker.value;
+      if (!data[day]) data[day] = [];
+
+      const editId = document.getElementById('editId').value;
+      const type = document.getElementById('entryType').value;
+      const amount = parseFloat(document.getElementById('entryAmount').value);
+      const time = document.getElementById('entryTime').value;
+      const note = document.getElementById('entryNote').value.trim();
+
+      if (editId) {
+        const idx = data[day].findIndex(x => x.id === Number(editId));
+        if (idx > -1) {
+          data[day][idx] = { id: Number(editId), type, amount, time, note };
         }
+      } else {
+        data[day].push({ id: Date.now(), type, amount, time, note });
+      }
 
-        function getCurrentTimeString() {
-            const d = new Date();
-            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        }
+      saveData();
+      resetForm();
+      render();
+    });
 
-        function loadData() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) {
-                // First run ONLY: pre-load sample data from user's spreadsheet
-                const today = getTodayString();
-                appData = {
-                    [today]: [
-                        { id: 'sample-1', type: 'cash', amount: 80, note: 'Cash trip 1', time: '08:15' },
-                        { id: 'sample-2', type: 'cash', amount: 92, note: 'Cash trip 2', time: '10:30' },
-                        { id: 'sample-3', type: 'cash', amount: 94, note: 'Cash trip 3', time: '13:45' },
-                        { id: 'sample-4', type: 'expense', amount: 50, note: 'Expense (sample)', time: '14:10' }
-                    ]
-                };
-                saveData();
-            } else {
-                try {
-                    appData = JSON.parse(raw) || {};
-                } catch (e) {
-                    appData = {};
-                }
-            }
-        }
+    function deleteEntry(id) {
+      const day = datePicker.value;
+      const list = data[day] || [];
+      const idx = list.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      lastDeleted = { day, item: list[idx], idx };
+      list.splice(idx, 1);
+      saveData();
+      render();
+      showToast('Entry deleted');
+    }
 
-        function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.style.display = 'flex';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 5000);
+    }
 
-        // ============================================================
-        // 2. DYNAMIC PWA ICON & MANIFEST GENERATOR
-        // ============================================================
-        function generateAppIconAndManifest() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (!lastDeleted) return;
+      if (!data[lastDeleted.day]) data[lastDeleted.day] = [];
+      data[lastDeleted.day].splice(lastDeleted.idx, 0, lastDeleted.item);
+      saveData();
+      render();
+      lastDeleted = null;
+      document.getElementById('toast').style.display = 'none';
+    });
 
-            // Rounded Dark Slate Background
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.roundRect(0, 0, 512, 512, 108);
-            ctx.fill();
+    function shiftDay(delta) {
+      const d = new Date(datePicker.value + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      datePicker.value = d.toISOString().slice(0, 10);
+      render();
+    }
 
-            // Subtle Emerald Glow Ring
-            ctx.strokeStyle = '#10b981';
-            ctx.lineWidth = 24;
-            ctx.beginPath();
-            ctx.arc(256, 256, 175, 0, Math.PI * 2);
-            ctx.stroke();
+    document.getElementById('prevDay').addEventListener('click', () => shiftDay(-1));
+    document.getElementById('nextDay').addEventListener('click', () => shiftDay(1));
+    datePicker.addEventListener('change', render);
 
-            // Steering Wheel Center & Spokes
-            ctx.lineWidth = 22;
-            ctx.strokeStyle = '#34d399';
-            ctx.beginPath();
-            ctx.moveTo(90, 256);
-            ctx.lineTo(422, 256);
-            ctx.moveTo(256, 256);
-            ctx.lineTo(256, 422);
-            ctx.stroke();
-
-            // Center Hub Badge
-            ctx.fillStyle = '#059669';
-            ctx.beginPath();
-            ctx.arc(256, 256, 72, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.lineWidth = 8;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-
-            // Rand "R" Symbol in Center
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 84px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('R', 256, 260);
-
-            const iconUrl = canvas.toDataURL('image/png');
-
-            // Apply to favicon, apple-touch-icon, header & modal previews
-            document.getElementById('dynamic-favicon').href = iconUrl;
-            document.getElementById('dynamic-apple-icon').href = iconUrl;
-            document.getElementById('header-app-icon').src = iconUrl;
-            document.getElementById('modal-app-icon').src = iconUrl;
-
-            // Create Dynamic Web App Manifest via Blob URL
-            const manifest = {
-                name: "Daily Trip Record",
-                short_name: "TripRecord",
-                description: "Daily cash, PayShap, and expenses tracker for e-hailing drivers.",
-                start_url: ".",
-                display: "standalone",
-                background_color: "#0f172a",
-                theme_color: "#059669",
-                icons: [
-                    { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
-        }
-
-        // ============================================================
-        // 3. FORMATTING & RENDERING
-        // ============================================================
-        function formatZAR(num) {
-            const val = Number(num) || 0;
-            return 'R ' + val.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        function formatCompact(num) {
-            const val = Number(num) || 0;
-            return val === 0 ? '-' : val.toLocaleString('en-ZA', { maximumFractionDigits: 2 });
-        }
-
-        function formatReadableDate(dateStr) {
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            return dt.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-        }
-
-        function renderAll() {
-            const today = getTodayString();
-            document.getElementById('active-date-input').value = activeDate;
-
-            const badge = document.getElementById('date-label-badge');
-            const jumpBtn = document.getElementById('btn-jump-today');
-            if (activeDate === today) {
-                badge.textContent = 'Today • ' + formatReadableDate(activeDate);
-                jumpBtn.classList.add('hidden');
-            } else {
-                badge.textContent = formatReadableDate(activeDate);
-                jumpBtn.classList.remove('hidden');
-            }
-
-            const entries = appData[activeDate] || [];
-            let totalCash = 0, totalPayshap = 0, totalExpenses = 0;
-
-            entries.forEach(e => {
-                const amt = Number(e.amount) || 0;
-                if (e.type === 'cash') totalCash += amt;
-                else if (e.type === 'payshap') totalPayshap += amt;
-                else if (e.type === 'expense') totalExpenses += amt;
-            });
-
-            const gTotal = totalCash + totalPayshap;
-            const balance = gTotal - totalExpenses;
-
-            // Update Dashboard Cards
-            document.getElementById('stat-cash').textContent = formatZAR(totalCash);
-            document.getElementById('stat-payshap').textContent = formatZAR(totalPayshap);
-            document.getElementById('stat-gtotal').textContent = formatZAR(gTotal);
-            document.getElementById('stat-expenses').textContent = formatZAR(totalExpenses);
-            document.getElementById('stat-balance').textContent = formatZAR(balance);
-
-            // Update Entry Count
-            document.getElementById('entry-count-badge').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
-
-            // Render Table Rows
-            const tbody = document.getElementById('records-tbody');
-            tbody.innerHTML = '';
-
-            if (entries.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-10 px-4 text-center text-slate-400 dark:text-slate-500">
-                            <p class="font-semibold text-sm">No entries for this day yet.</p>
-                            <p class="text-xs mt-1">Use the Quick Add form above to record a trip or expense.</p>
-                        </td>
-                    </tr>`;
-            } else {
-                entries.forEach(entry => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/60 transition';
-                    
-                    const cashCell = entry.type === 'cash' ? formatCompact(entry.amount) : '';
-                    const payshapCell = entry.type === 'payshap' ? formatCompact(entry.amount) : '';
-                    const expCell = entry.type === 'expense' ? formatCompact(entry.amount) : '';
-
-                    tr.innerHTML = `
-                        <td class="py-2.5 px-2.5">
-                            <div class="font-semibold text-slate-800 dark:text-slate-100 leading-tight">${escapeHtml(entry.note || capitalize(entry.type))}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">${entry.time || ''}</div>
-                        </td>
-                        <td class="py-2.5 px-2 text-right font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">${cashCell}</td>
-                        <td class="py-2.5 px-2 text-right font-bold text-blue-700 dark:text-blue-400 tabular-nums">${payshapCell}</td>
-                        <td class="py-2.5 px-2 text-right font-bold text-rose-600 dark:text-rose-400 tabular-nums">${expCell}</td>
-                        <td class="py-2.5 px-2 text-center">
-                            <button onclick="openEditModal('${entry.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition" title="Edit entry">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                            </button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            }
-
-            // Update Footer Totals
-            document.getElementById('foot-cash').textContent = totalCash.toLocaleString('en-ZA', { maximumFractionDigits: 2 });
-            document.getElementById('foot-payshap').textContent = totalPayshap.toLocaleString('en-ZA', { maximumFractionDigits: 2 });
-            document.getElementById('foot-expenses').textContent = totalExpenses.toLocaleString('en-ZA', { maximumFractionDigits: 2 });
-            document.getElementById('foot-gtotal').textContent = `GTotal: ${gTotal.toLocaleString('en-ZA', { maximumFractionDigits: 2 })}`;
-            document.getElementById('foot-balance').textContent = formatZAR(balance);
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
-
-        // ============================================================
-        // 4. USER ACTIONS (ADD, EDIT, DELETE, DATE NAVIGATION)
-        // ============================================================
-        function selectEntryType(type) {
-            selectedType = type;
-            const styles = {
-                cash: 'bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-500 dark:text-emerald-300',
-                payshap: 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-950/60 dark:border-blue-500 dark:text-blue-300',
-                expense: 'bg-rose-50 border-rose-500 text-rose-700 dark:bg-rose-950/60 dark:border-rose-500 dark:text-rose-300'
-            };
-            const inactive = 'bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300';
-
-            ['cash', 'payshap', 'expense'].forEach(t => {
-                const btn = document.getElementById(`type-btn-${t}`);
-                btn.className = `py-3 px-2 rounded-xl font-bold text-sm border-2 transition active:scale-95 flex items-center justify-center gap-1.5 ${t === type ? styles[t] : inactive}`;
-            });
-        }
-
-        function handleAddEntry(e) {
-            e.preventDefault();
-            const amountInput = document.getElementById('entry-amount');
-            const noteInput = document.getElementById('entry-note');
-            const amount = parseFloat(amountInput.value);
-
-            if (isNaN(amount) || amount <= 0) {
-                showToast('Please enter a valid amount');
-                return;
-            }
-
-            if (!appData[activeDate]) appData[activeDate] = [];
-            appData[activeDate].push({
-                id: 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                type: selectedType,
-                amount: amount,
-                note: noteInput.value.trim(),
-                time: getCurrentTimeString()
-            });
-
-            saveData();
-            amountInput.value = '';
-            noteInput.value = '';
-            amountInput.blur();
-            renderAll();
-            showToast(`Added ${capitalize(selectedType)} ${formatZAR(amount)}`);
-        }
-
-        function openEditModal(id) {
-            const entries = appData[activeDate] || [];
-            const entry = entries.find(e => e.id === id);
-            if (!entry) return;
-
-            document.getElementById('edit-id').value = entry.id;
-            document.getElementById('edit-type').value = entry.type;
-            document.getElementById('edit-amount').value = entry.amount;
-            document.getElementById('edit-time').value = entry.time || '';
-            document.getElementById('edit-note').value = entry.note || '';
-            openModal('edit-modal');
-        }
-
-        function handleSaveEdit(e) {
-            e.preventDefault();
-            const id = document.getElementById('edit-id').value;
-            const entries = appData[activeDate] || [];
-            const idx = entries.findIndex(x => x.id === id);
-            if (idx === -1) return;
-
-            entries[idx] = {
-                ...entries[idx],
-                type: document.getElementById('edit-type').value,
-                amount: parseFloat(document.getElementById('edit-amount').value) || 0,
-                time: document.getElementById('edit-time').value,
-                note: document.getElementById('edit-note').value.trim()
-            };
-
-            saveData();
-            closeModal('edit-modal');
-            renderAll();
-            showToast('Entry updated');
-        }
-
-        function deleteFromEditModal() {
-            const id = document.getElementById('edit-id').value;
-            const entries = appData[activeDate] || [];
-            const idx = entries.findIndex(x => x.id === id);
-            if (idx === -1) return;
-
-            lastDeleted = { date: activeDate, index: idx, entry: entries[idx] };
-            entries.splice(idx, 1);
-            saveData();
-            closeModal('edit-modal');
-            renderAll();
-            showToast('Entry deleted', true);
-        }
-
-        function undoDelete() {
-            if (!lastDeleted) return;
-            if (!appData[lastDeleted.date]) appData[lastDeleted.date] = [];
-            appData[lastDeleted.date].splice(lastDeleted.index, 0, lastDeleted.entry);
-            lastDeleted = null;
-            saveData();
-            renderAll();
-            showToast('Entry restored');
-        }
-
-        function changeDay(offset) {
-            const [y, m, d] = activeDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d + offset);
-            activeDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-            renderAll();
-        }
-
-        function onDateInputChange(val) {
-            if (val) {
-                activeDate = val;
-                renderAll();
-            }
-        }
-
-        function jumpToToday() {
-            activeDate = getTodayString();
-            renderAll();
-        }
-
-        // ============================================================
-        // 5. HISTORY, BACKUP & EXPORT
-        // ============================================================
-        function openHistoryModal() {
-            const list = document.getElementById('history-list');
-            const dates = Object.keys(appData).filter(d => (appData[d] || []).length > 0).sort().reverse();
-
-            if (dates.length === 0) {
-                list.innerHTML = `<p class="text-center text-slate-400 py-6 text-sm">No saved days yet.</p>`;
-            } else {
-                list.innerHTML = dates.map(d => {
-                    const items = appData[d];
-                    let cash = 0, payshap = 0, exp = 0;
-                    items.forEach(i => {
-                        if (i.type === 'cash') cash += Number(i.amount);
-                        else if (i.type === 'payshap') payshap += Number(i.amount);
-                        else if (i.type === 'expense') exp += Number(i.amount);
-                    });
-                    const net = (cash + payshap) - exp;
-                    const isCurrent = d === activeDate;
-                    return `
-                        <button onclick="activeDate='${d}'; renderAll(); closeModal('history-modal');" class="w-full text-left p-3 rounded-xl border ${isCurrent ? 'bg-emerald-50 border-emerald-400 dark:bg-emerald-950/50 dark:border-emerald-600' : 'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'} hover:border-emerald-500 transition flex items-center justify-between">
-                            <div>
-                                <div class="font-bold text-sm text-slate-800 dark:text-white">${formatReadableDate(d)}</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">${items.length} entries • Cash R${cash} • PayShap R${payshap} • Exp R${exp}</div>
-                            </div>
-                            <div class="font-extrabold text-sm text-emerald-700 dark:text-emerald-400">${formatZAR(net)}</div>
-                        </button>`;
-                }).join('');
-            }
-            openModal('history-modal');
-        }
-
-        function exportToCSV() {
-            const rows = [['Date', 'Time', 'Type', 'Note', 'Cash', 'PayShap', 'Expenses']];
-            const dates = Object.keys(appData).sort();
-            dates.forEach(d => {
-                (appData[d] || []).forEach(e => {
-                    const cash = e.type === 'cash' ? e.amount : '';
-                    const ps = e.type === 'payshap' ? e.amount : '';
-                    const ex = e.type === 'expense' ? e.amount : '';
-                    const safeNote = `"${(e.note || '').replace(/"/g, '""')}"`;
-                    rows.push([d, e.time || '', e.type, safeNote, cash, ps, ex]);
-                });
-            });
-            downloadFile(rows.map(r => r.join(',')).join('\n'), `daily_trip_record_${getTodayString()}.csv`, 'text/csv');
-            showToast('CSV exported');
-        }
-
-        function exportJSON() {
-            downloadFile(JSON.stringify(appData, null, 2), `trip_record_backup_${getTodayString()}.json`, 'application/json');
-            showToast('JSON backup downloaded');
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (typeof parsed === 'object' && parsed !== null) {
-                        appData = parsed;
-                        saveData();
-                        renderAll();
-                        closeModal('settings-modal');
-                        showToast('Backup restored successfully!');
-                    }
-                } catch (err) {
-                    showToast('Invalid backup file');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function confirmClearToday() {
-            const entries = appData[activeDate] || [];
-            if (entries.length === 0) {
-                showToast('No entries to clear');
-                return;
-            }
-            appData[activeDate] = [];
-            saveData();
-            closeModal('settings-modal');
-            renderAll();
-            showToast('Cleared entries for ' + activeDate);
-        }
-
-        function downloadFile(content, filename, mimeType) {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        // ============================================================
-        // 6. UI HELPERS (MODALS, TOAST, DARK MODE)
-        // ============================================================
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-        }
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        function showToast(msg, showUndo = false) {
-            const toast = document.getElementById('toast');
-            const undoBtn = document.getElementById('toast-undo-btn');
-            document.getElementById('toast-message').textContent = msg;
-            undoBtn.classList.toggle('hidden', !showUndo);
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, showUndo ? 5000 : 2500);
-        }
-
-        function toggleDarkMode() {
-            const html = document.documentElement;
-            const isDark = html.classList.toggle('dark');
-            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-        }
-
-        function initTheme() {
-            const saved = localStorage.getItem(THEME_KEY);
-            if (saved === 'dark') document.documentElement.classList.add('dark');
-        }
-
-        // Close modals on backdrop click
-        ['edit-modal', 'history-modal', 'settings-modal', 'install-modal'].forEach(id => {
-            document.getElementById(id).addEventListener('click', e => {
-                if (e.target.id === id) closeModal(id);
-            });
+    document.getElementById('exportCsv').addEventListener('click', () => {
+      let csv = 'Date,Type,Amount,Time,Note\n';
+      Object.keys(data).sort().forEach(day => {
+        data[day].forEach(item => {
+          const note = (item.note || '').replace(/"/g, '""');
+          csv += `${day},${item.type},${item.amount},${item.time || ''},"${note}"\n`;
         });
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'daily-trip-record.csv';
+      a.click();
+    });
 
-        // Boot App
-        initTheme();
-        generateAppIconAndManifest();
-        loadData();
-        renderAll();
-    </script>
+    document.getElementById('exportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'daily-trip-record-backup.json';
+      a.click();
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          data = imported;
+          saveData();
+          render();
+          alert('Backup restored!');
+        } catch (err) {
+          alert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
 </body>
 </html>
-```
